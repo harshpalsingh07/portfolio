@@ -2,13 +2,23 @@
 
 import { useEffect, useState } from 'react'
 import { motion, useMotionValue, useScroll, useSpring } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronRight, Code2, Github, Linkedin, Mail, Menu, Send, Sparkles, Star, Users, X } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Award, Boxes, Braces, BriefcaseBusiness, Check, ChevronRight, Cloud, Code2, Database, GitBranch, Github, Home as HomeIcon, Layers3, Linkedin, Mail, Send, Server, ShoppingBag, Sparkles, Star, UserRound, Users } from 'lucide-react'
 
 const skills = [
-  { no: '01', name: 'Frontend', items: ['JavaScript', 'React', 'Next.js', 'HTML / CSS', 'Bootstrap'] },
-  { no: '02', name: 'Backend', items: ['PHP', 'Laravel', 'CodeIgniter', 'Node.js', 'REST APIs'] },
-  { no: '03', name: 'Data & commerce', items: ['MySQL', 'Firebase', 'Shopify', 'eBay APIs', 'Payment gateways'] },
-  { no: '04', name: 'Tools & learning', items: ['Git / GitHub', 'cPanel', 'Filament', 'Docker', 'Cloud deployment'] },
+  { name: 'React', mark: 'R', category: 'Frontend', description: 'Interactive, component-driven interfaces', icon: Code2, accent: '#42d7ff' },
+  { name: 'Next.js', mark: 'N', category: 'Framework', description: 'Fast, production-ready React applications', icon: Layers3, accent: '#a8b2c7' },
+  { name: 'JavaScript', mark: 'JS', category: 'Language', description: 'Modern web experiences and workflows', icon: Braces, accent: '#ffd43b' },
+  { name: 'PHP', mark: 'PHP', category: 'Backend', description: 'Reliable server-side business systems', icon: Server, accent: '#8a92d8' },
+  { name: 'Laravel', mark: 'L', category: 'Framework', description: 'Scalable APIs and business applications', icon: Boxes, accent: '#ff5a5f' },
+  { name: 'CodeIgniter 3', mark: 'CI3', category: 'Framework', description: 'Lightweight MVC applications and APIs', icon: Code2, accent: '#ee4323' },
+  { name: 'Node.js', mark: 'NODE', category: 'Backend', description: 'Async services and data automation', icon: Server, accent: '#62d26f' },
+  { name: 'MySQL', mark: 'SQL', category: 'Database', description: 'Structured, dependable application data', icon: Database, accent: '#4ea5ff' },
+  { name: 'Firebase', mark: 'FB', category: 'Platform', description: 'Realtime data and cloud integrations', icon: Cloud, accent: '#ffb82e' },
+  { name: 'Shopify', mark: 'S', category: 'Commerce', description: 'Optimized storefronts and operations', icon: ShoppingBag, accent: '#7bd34d' },
+  { name: 'eBay APIs', mark: 'API', category: 'Integration', description: 'Inventory, listing and store automation', icon: GitBranch, accent: '#f45b96' },
+  { name: 'GitHub', mark: 'GIT', category: 'Version Control', description: 'Collaborative source control and delivery', icon: Github, accent: '#c7c9d3' },
+  { name: 'Docker', mark: 'D', category: 'DevOps', description: 'Consistent containerized environments', icon: Boxes, accent: '#2496ed' },
+  { name: 'Cloud', mark: 'C', category: 'Deployment', description: 'Deployments, hosting and troubleshooting', icon: Cloud, accent: '#9a7cff' },
 ]
 
 const projects = [
@@ -87,6 +97,40 @@ function CustomCursor() {
   </>
 }
 
+const dockItems = [
+  { id: 'top', label: 'Home', icon: HomeIcon },
+  { id: 'skills', label: 'Skills', icon: Code2 },
+  { id: 'work', label: 'Work', icon: BriefcaseBusiness },
+  { id: 'about', label: 'About', icon: UserRound },
+  { id: 'contact', label: 'Contact', icon: Mail },
+]
+
+function FloatingDock() {
+  const [active, setActive] = useState('top')
+
+  useEffect(() => {
+    const sections = dockItems.map(item => document.getElementById(item.id)).filter(Boolean)
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible) setActive(visible.target.id)
+    }, { rootMargin: '-25% 0px -55%', threshold: [0, .1, .25, .5] })
+
+    sections.forEach(section => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  return <motion.nav className="floating-dock" aria-label="Portfolio sections" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .8, duration: .55 }}>
+    {dockItems.map(({ id, label, icon: Icon }) => {
+      const isActive = active === id
+      return <a key={id} href={`#${id}`} className={isActive ? 'active' : ''} aria-label={label} aria-current={isActive ? 'location' : undefined} onClick={() => setActive(id)}>
+        <Icon aria-hidden="true"/>
+        <span className="dock-label">{label}</span>
+        <span className="dock-tooltip" role="tooltip">{label}</span>
+      </a>
+    })}
+  </motion.nav>
+}
+
 function ProjectVisual({ project }) {
   const isPop = project.title === 'People of Play'
   if (project.index === '01') return (
@@ -124,7 +168,6 @@ function ProjectVisual({ project }) {
 export default function Home() {
   const { scrollYProgress } = useScroll()
   const scrollProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: .001 })
-  const [menu, setMenu] = useState(false)
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
   const [contactSent, setContactSent] = useState(false)
@@ -143,16 +186,8 @@ export default function Home() {
 
   return <main>
     <CustomCursor/>
+    <FloatingDock/>
     <motion.div className="scroll-progress" style={{ scaleX: scrollProgress }}/>
-    <header className="nav-wrap">
-      <a className="logo" href="#top">H<span>.</span></a>
-      <nav className={menu ? 'open' : ''}>
-        {['About', 'Skills', 'Work', 'Journey', 'Contact'].map(x => <a key={x} href={`#${x.toLowerCase()}`} onClick={() => setMenu(false)}>{x}</a>)}
-        <a href="mailto:bhatiharsh321@gmail.com" className="nav-cta">Let’s talk <ArrowUpRight size={16}/></a>
-      </nav>
-      <button className="menu" onClick={() => setMenu(!menu)} aria-label="Toggle menu">{menu ? <X/> : <Menu/>}</button>
-    </header>
-
     <section className="hero" id="top">
       <div className="hero-grid"/>
       <motion.div className="eyebrow" initial={{opacity:0}} animate={{opacity:1}}>Hello, I’m</motion.div>
@@ -188,7 +223,16 @@ export default function Home() {
 
     <section className="section skills" id="skills">
       <Reveal className="section-title-row"><div><span className="section-kicker">02 / EXPERTISE</span><h2>A practical stack for<br/>shipping <em>real products.</em></h2></div><Braces size={54}/></Reveal>
-      <div className="skill-list">{skills.map((s, i) => <Reveal className="skill-row" key={s.name} delay={i*.06}><span className="skill-no">{s.no}</span><h3>{s.name}</h3><div>{s.items.map(x => <span key={x}>{x}</span>)}</div><ArrowUpRight/></Reveal>)}</div>
+      <div className="skill-list">{skills.map((s, i) => {
+        const Icon = s.icon
+        return <Reveal className="skill-card" key={s.name} delay={(i % 4) * .06}>
+          <article style={{ '--skill-accent': s.accent }}>
+            <div className="skill-icon"><Icon aria-hidden="true"/><span>{s.mark}</span></div>
+            <div className="skill-card-copy"><h3>{s.name}</h3><span className="skill-category">{s.category}</span><p>{s.description}</p></div>
+            <span className="skill-watermark" aria-hidden="true">{s.mark}</span>
+          </article>
+        </Reveal>
+      })}</div>
     </section>
 
     <section className="section work" id="work">
